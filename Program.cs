@@ -1,7 +1,15 @@
+using Microsoft.EntityFrameworkCore;
+using PagoDigital.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'DefaultConnection'.");
+
+builder.Services.AddDbContext<AppDbContext>(opciones =>
+    opciones.UseSqlServer(cadenaConexion));
 
 var app = builder.Build();
 
