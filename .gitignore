@@ -360,4 +360,9 @@ MigrationBackup/
 .ionide/
 
 # Fody - auto-generated XML schema
-FodyWeavers.xsd
+FodyWeavers.xsd 
+
+# Secretos y configuración local
+secrets.json
+*.env
+appsettings.Local.json
