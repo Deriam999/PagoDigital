@@ -1,0 +1,55 @@
+﻿@model PagoDigital.ViewModels.CobroPorPagarViewModel
+@{
+    ViewData["Title"] = "Confirmar pago";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <h2 class="mb-3">Confirmar pago</h2>
+
+        <table class="table">
+            <tr>
+                <th>Conductor</th>
+                <td>@Model.NombreConductor</td>
+            </tr>
+            <tr>
+                <th>Descripción</th>
+                <td>@Model.Descripcion</td>
+            </tr>
+            <tr>
+                <th>Monto a pagar</th>
+                <td class="fs-4 fw-bold">$@Model.Monto.ToString("N2")</td>
+            </tr>
+            <tr>
+                <th>Su saldo actual</th>
+                <td>$@Model.SaldoActual.ToString("N2")</td>
+            </tr>
+            @if (Model.FondosSuficientes)
+            {
+                <tr>
+                    <th>Saldo después del pago</th>
+                    <td>$@Model.SaldoDespues.ToString("N2")</td>
+                </tr>
+            }
+        </table>
+
+        @if (Model.FondosSuficientes)
+        {
+            @* El botón se desactiva al enviar para evitar el doble clic (RNF-04) *@
+            <form asp-action="Confirmar" method="post"
+                  onsubmit="this.querySelector('button[type=submit]').disabled = true;">
+                <input type="hidden" name="Codigo" value="@Model.Codigo" />
+                <button type="submit" class="btn btn-success btn-lg">Confirmar pago de $@Model.Monto.ToString("N2")</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">Cancelar</a>
+            </form>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+                Saldo insuficiente: le faltan $@((Model.Monto - Model.SaldoActual).ToString("N2")) para pagar este cobro.
+            </div>
+            <a asp-controller="Cliente" asp-action="Recargar" class="btn btn-success">Recargar saldo</a>
+            <a asp-action="Index" class="btn btn-outline-secondary">Volver</a>
+        }
+    </div>
+</div>
