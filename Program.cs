@@ -6,7 +6,13 @@ using PagoDigital.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(opciones =>
+{
+    opciones.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(
+        campo => $"El campo {campo} debe ser un número válido.");
+    opciones.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor(
+        (valor, campo) => $"El valor '{valor}' no es válido para {campo}.");
+});
 
 // Base de datos: la cadena de conexión viene de User Secrets, nunca del código
 var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -49,6 +55,8 @@ builder.Services.ConfigureApplicationCookie(opciones =>
 
 // Inyección de dependencias de nuestros servicios
 builder.Services.AddScoped<IRegistroService, RegistroService>();
+builder.Services.AddScoped<ICuentaService, CuentaService>();
+builder.Services.AddScoped<IRecargaService, RecargaService>();
 
 var app = builder.Build();
 

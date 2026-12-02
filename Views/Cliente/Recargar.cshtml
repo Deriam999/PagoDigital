@@ -1,0 +1,36 @@
+﻿@model PagoDigital.ViewModels.RecargaViewModel
+@{
+    ViewData["Title"] = "Recargar saldo";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h2 class="mb-3">Recargar saldo</h2>
+        <p class="text-muted">Saldo actual: <strong>$@Model.SaldoActual.ToString("N2")</strong></p>
+
+        <div class="alert alert-info">
+            Recarga simulada: no se conecta a ningún servicio de pago ni se piden datos de tarjetas.
+        </div>
+
+        <form asp-action="Recargar" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="Monto" class="form-label"></label>
+                <div class="input-group">
+                    <span class="input-group-text">$</span>
+                    <input asp-for="Monto" class="form-control" inputmode="decimal" autocomplete="off" />
+                </div>
+                <div class="form-text">Entre $@LimitesRecarga.Minimo.ToString("N0") y $@LimitesRecarga.Maximo.ToString("N0") por recarga.</div>
+                <span asp-validation-for="Monto" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-success">Confirmar recarga</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

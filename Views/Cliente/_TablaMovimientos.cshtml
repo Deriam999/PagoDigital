@@ -1,0 +1,36 @@
+﻿@model IEnumerable<PagoDigital.ViewModels.MovimientoViewModel>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Todavía no tiene movimientos.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th class="text-end">Monto</th>
+                    <th class="text-end">Saldo resultante</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var movimiento in Model)
+                {
+                    <tr>
+                        <td>@movimiento.Fecha.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@movimiento.Tipo</td>
+                        <td class="text-end @(movimiento.EsIngreso ? "text-success" : "text-danger")">
+                            @(movimiento.EsIngreso ? "+" : "-")$@movimiento.Monto.ToString("N2")
+                        </td>
+                        <td class="text-end">$@movimiento.SaldoResultante.ToString("N2")</td>
+                        <td><span class="badge bg-success">Completado</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

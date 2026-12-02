@@ -1,6 +1,26 @@
-﻿@{
+﻿@model PagoDigital.ViewModels.PanelClienteViewModel
+@{
     ViewData["Title"] = "Panel del Cliente";
 }
 
-<h2>Panel del Cliente</h2>
-<p>Bienvenido, @User.Identity?.Name.</p>
+<h2>Hola, @Model.NombreCompleto</h2>
+
+@if (TempData["Exito"] is string mensajeExito)
+{
+    <div class="alert alert-success">@mensajeExito</div>
+}
+
+<div class="card text-bg-primary mb-4" style="max-width: 24rem;">
+    <div class="card-body">
+        <div class="small">Saldo disponible (ficticio)</div>
+        <div class="display-5">$@Model.Saldo.ToString("N2")</div>
+    </div>
+</div>
+
+<div class="mb-4">
+    <a asp-action="Recargar" class="btn btn-success">Recargar saldo</a>
+    <a asp-action="Historial" class="btn btn-outline-secondary">Ver historial completo</a>
+</div>
+
+<h4>Últimos movimientos</h4>
+<partial name="_TablaMovimientos" model="Model.UltimosMovimientos" />

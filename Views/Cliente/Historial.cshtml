@@ -1,0 +1,10 @@
+﻿@model IEnumerable<PagoDigital.ViewModels.MovimientoViewModel>
+@{
+    ViewData["Title"] = "Historial de movimientos";
+}
+
+<h2>Historial de movimientos</h2>
+
+<partial name="_TablaMovimientos" model="Model" />
+
+<a asp-action="Index" class="btn btn-outline-secondary">Volver al panel</a>
