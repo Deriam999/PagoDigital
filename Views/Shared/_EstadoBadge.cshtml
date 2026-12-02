@@ -1,0 +1,13 @@
+﻿@model PagoDigital.Models.EstadoCobro
+@{
+    var clase = Model switch
+    {
+        EstadoCobro.Pendiente => "bg-warning text-dark",
+        EstadoCobro.Pagado => "bg-info text-dark",
+        EstadoCobro.Validado => "bg-success",
+        EstadoCobro.Expirado => "bg-secondary",
+        EstadoCobro.Cancelado => "bg-danger",
+        _ => "bg-light text-dark"
+    };
+}
+<span class="badge @clase">@Model</span>

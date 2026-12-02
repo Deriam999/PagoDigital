@@ -1,6 +1,44 @@
-﻿@{
+﻿@model PagoDigital.ViewModels.PanelConductorViewModel
+@{
     ViewData["Title"] = "Panel del Conductor";
 }
 
-<h2>Panel del Conductor</h2>
-<p>Bienvenido, @User.Identity?.Name.</p>
+<h2 class="mb-3">Hola, @Model.NombreCompleto</h2>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card text-bg-primary h-100">
+            <div class="card-body">
+                <div class="small">Saldo de mi cuenta (ficticio)</div>
+                <div class="fs-3">$@Model.Saldo.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Cobros de hoy</div>
+                <div class="fs-3">@Model.CobrosHoy</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Pendientes vigentes</div>
+                <div class="fs-3">@Model.PendientesVigentes</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="small text-muted">Total recaudado</div>
+                <div class="fs-3">$@Model.TotalRecaudado.ToString("N2")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a asp-controller="Cobros" asp-action="Crear" class="btn btn-success">Nuevo cobro</a>
+<a asp-controller="Cobros" asp-action="Index" class="btn btn-outline-secondary">Ver mis cobros</a>

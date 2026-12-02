@@ -1,0 +1,67 @@
+﻿@model PagoDigital.ViewModels.ListaCobrosViewModel
+@{
+    ViewData["Title"] = "Mis cobros";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Mis cobros</h2>
+    <a asp-action="Crear" class="btn btn-success">Nuevo cobro</a>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <label asp-for="Filtro.Estado" class="form-label">Estado</label>
+        <select asp-for="Filtro.Estado" asp-items="Html.GetEnumSelectList<EstadoCobro>()" class="form-select">
+            <option value="">Todos</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Filtro.Desde" class="form-label">Desde</label>
+        <input asp-for="Filtro.Desde" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Filtro.Hasta" class="form-label">Hasta</label>
+        <input asp-for="Filtro.Hasta" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+@if (!Model.Cobros.Any())
+{
+    <p class="text-muted">No hay cobros que coincidan con el filtro.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Código</th>
+                    <th>Descripción</th>
+                    <th class="text-end">Monto</th>
+                    <th>Estado</th>
+                    <th>Cliente</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cobro in Model.Cobros)
+                {
+                    <tr>
+                        <td>@cobro.FechaCreacion.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="font-monospace">@cobro.Codigo</td>
+                        <td>@cobro.Descripcion</td>
+                        <td class="text-end">$@cobro.Monto.ToString("N2")</td>
+                        <td><partial name="_EstadoBadge" model="cobro.Estado" /></td>
+                        <td>@(cobro.NombreCliente ?? "-")</td>
+                        <td><a asp-action="Detalle" asp-route-id="@cobro.Id" class="btn btn-sm btn-outline-primary">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
