@@ -9,10 +9,11 @@ public enum EstadoCobro
     Cancelado
 }
 
+// Solo se guardan recargas exitosas: una recarga inválida no cambia nada, así que no deja
+// registro (queda en el log). Si en el futuro hubiera una pasarela real, aquí irían más estados.
 public enum EstadoRecarga
 {
-    Exitosa,
-    Rechazada
+    Exitosa
 }
 
 public enum TipoMovimiento

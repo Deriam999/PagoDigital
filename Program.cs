@@ -72,6 +72,8 @@ using (var alcance = app.Services.CreateScope())
 
 if (!app.Environment.IsDevelopment())
 {
+    // Muestra una página amigable para respuestas como 404 o 403 (en vez de una página en blanco)
+    app.UseStatusCodePagesWithReExecute("/Home/CodigoEstado", "?codigo={0}");
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }

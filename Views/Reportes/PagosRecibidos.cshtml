@@ -1,102 +1,69 @@
-﻿<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PagoDigital</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/PagoDigital.styles.css" asp-append-version="true" />
-</head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-dark bg-dark border-bottom box-shadow mb-0">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-controller="Home" asp-action="Index">PagoDigital</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse" aria-expanded="false" aria-label="Alternar navegación">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.IsInRole(Roles.Cliente))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Cliente" asp-action="Index">Inicio</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Pagos" asp-action="Index">Pagar</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Cliente" asp-action="Recargar">Recargar</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Cliente" asp-action="Historial">Historial</a>
-                            </li>
-                        }
-                        @if (User.IsInRole(Roles.Conductor))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Conductor" asp-action="Index">Inicio</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Cobros" asp-action="Crear">Nuevo cobro</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Cobros" asp-action="Index">Mis cobros</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Reportes" asp-action="Index">Reportes</a>
-                            </li>
-                        }
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <span class="navbar-text me-3">@User.Identity.Name</span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Autenticacion" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Autenticacion" asp-action="Login">Iniciar sesión</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Autenticacion" asp-action="Registro">Registrarse</a>
-                            </li>
-                        }
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </header>
+﻿@model PagoDigital.ViewModels.ReportePagosRecibidosViewModel
+@{
+    ViewData["Title"] = "Pagos recibidos";
+}
 
-    <div class="alert alert-warning text-center mb-3 rounded-0 py-1" role="alert">
-        <strong>MODO DE PRUEBAS:</strong> todo el dinero de este sistema es ficticio. No ingrese tarjetas ni datos bancarios reales.
+<h2 class="mb-3">Reporte 3: Detalle de pagos recibidos</h2>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<form asp-action="PagosRecibidos" method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <label asp-for="Filtro.Desde" class="form-label">Desde</label>
+        <input asp-for="Filtro.Desde" type="date" class="form-control" />
     </div>
-
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+    <div class="col-md-3">
+        <label asp-for="Filtro.Hasta" class="form-label">Hasta</label>
+        <input asp-for="Filtro.Hasta" type="date" class="form-control" />
     </div>
+    <div class="col-md-6 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="PagosRecibidos" class="btn btn-outline-secondary">Limpiar</a>
+        <a asp-action="ExportarPagosCsv" asp-route-desde="@Model.Filtro.DesdeIso" asp-route-hasta="@Model.Filtro.HastaIso"
+           class="btn btn-success ms-auto">Exportar a CSV</a>
+    </div>
+</form>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PagoDigital - Programación III (modo de pruebas)
-        </div>
-    </footer>
+@if (!Model.Pagos.Any())
+{
+    <p class="text-muted">No hay pagos en el rango seleccionado.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha de pago</th>
+                    <th>Código</th>
+                    <th>Cliente</th>
+                    <th class="text-end">Monto</th>
+                    <th>Validación</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pago in Model.Pagos)
+                {
+                    <tr>
+                        <td>@pago.FechaPago.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td class="font-monospace">@pago.Codigo</td>
+                        <td>@pago.NombreCliente</td>
+                        <td class="text-end">$@pago.Monto.ToString("N2")</td>
+                        <td>
+                            <span class="badge @(pago.EstaValidado ? "bg-success" : "bg-warning text-dark")">@pago.TextoValidacion</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td colspan="3">Total</td>
+                    <td class="text-end">$@Model.Pagos.Sum(p => p.Monto).ToString("N2")</td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+<a asp-action="Index" class="btn btn-outline-secondary">Volver a reportes</a>
