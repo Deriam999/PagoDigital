@@ -1,0 +1,65 @@
+﻿@model PagoDigital.ViewModels.ReporteIngresosViewModel
+@{
+    ViewData["Title"] = "Ingresos por período";
+}
+
+<h2 class="mb-3">Reporte 2: Ingresos por período</h2>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<form asp-action="IngresosPorPeriodo" method="get" class="row g-2 mb-4">
+    <div class="col-md-3">
+        <label asp-for="Filtro.Agrupacion" class="form-label">Agrupar por</label>
+        <select asp-for="Filtro.Agrupacion" asp-items="Html.GetEnumSelectList<AgrupacionIngresos>()" class="form-select"></select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Filtro.Desde" class="form-label">Desde</label>
+        <input asp-for="Filtro.Desde" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Filtro.Hasta" class="form-label">Hasta</label>
+        <input asp-for="Filtro.Hasta" type="date" class="form-control" />
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        <a asp-action="IngresosPorPeriodo" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+@if (!Model.Filas.Any())
+{
+    <p class="text-muted">No hay pagos en el rango seleccionado.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle" style="max-width: 36rem;">
+            <thead>
+                <tr>
+                    <th>Período</th>
+                    <th class="text-end">Pagos</th>
+                    <th class="text-end">Total recaudado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var fila in Model.Filas)
+                {
+                    <tr>
+                        <td>@fila.Periodo</td>
+                        <td class="text-end">@fila.CantidadPagos</td>
+                        <td class="text-end">$@fila.Total.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td>Total</td>
+                    <td class="text-end">@Model.Filas.Sum(f => f.CantidadPagos)</td>
+                    <td class="text-end">$@Model.Filas.Sum(f => f.Total).ToString("N2")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary">Volver a reportes</a>

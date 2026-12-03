@@ -54,6 +54,14 @@
 </table>
 
 <div class="d-flex gap-2">
+    @if (Model.Estado == EstadoCobro.Pagado)
+    {
+        <form asp-action="Validar" asp-route-id="@Model.Id" method="post"
+              onsubmit="return confirm('¿Confirma que recibió este pago?');">
+            <button type="submit" class="btn btn-success">Validar pago recibido</button>
+        </form>
+    }
+
     @if (Model.Estado == EstadoCobro.Pendiente)
     {
         <form asp-action="Cancelar" asp-route-id="@Model.Id" method="post"
@@ -61,6 +69,7 @@
             <button type="submit" class="btn btn-danger">Cancelar cobro</button>
         </form>
     }
+
     <a asp-action="Index" class="btn btn-outline-secondary">Volver a mis cobros</a>
 </div>
 

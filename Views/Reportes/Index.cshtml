@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Reportes";
+}
+
+<h2 class="mb-4">Reportes</h2>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Cobros por estado</h5>
+                <p class="card-text text-muted">Cuántos cobros tiene en cada estado, en un rango de fechas.</p>
+                <a asp-action="CobrosPorEstado" class="btn btn-primary">Ver reporte</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Ingresos por período</h5>
+                <p class="card-text text-muted">Total recaudado por día, semana o mes.</p>
+                <a asp-action="IngresosPorPeriodo" class="btn btn-primary">Ver reporte</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Pagos recibidos</h5>
+                <p class="card-text text-muted">Detalle de cada pago, con opción de exportar a CSV.</p>
+                <a asp-action="PagosRecibidos" class="btn btn-primary">Ver reporte</a>
+            </div>
+        </div>
+    </div>
+</div>

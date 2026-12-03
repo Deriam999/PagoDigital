@@ -108,4 +108,20 @@ public class CobrosController : Controller
 
         return RedirectToAction(nameof(Detalle), new { id });
     }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Validar(int id)
+    {
+        var conductorId = _gestorUsuarios.GetUserId(User);
+        if (conductorId is null)
+        {
+            return Challenge();
+        }
+
+        var resultado = await _cobroService.ValidarPagoAsync(conductorId, id);
+        TempData[resultado.Exito ? "Exito" : "Error"] = resultado.Mensaje;
+
+        return RedirectToAction(nameof(Detalle), new { id });
+    }
 }

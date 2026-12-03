@@ -60,6 +60,7 @@ builder.Services.AddScoped<IRecargaService, RecargaService>();
 builder.Services.AddScoped<ICobroService, CobroService>();
 builder.Services.AddSingleton<IControlIntentosService, ControlIntentosService>();
 builder.Services.AddScoped<IPagoService, PagoService>();
+builder.Services.AddScoped<IReporteService, ReporteService>();
 
 var app = builder.Build();
 

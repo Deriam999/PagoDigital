@@ -147,6 +147,41 @@ public class CobroService : ICobroService
         }
     }
 
+    // RF-16: el conductor confirma que recibió el pago (Pagado pasa a Validado)
+    public async Task<ResultadoOperacion> ValidarPagoAsync(string conductorId, int cobroId)
+    {
+        // Se filtra por conductor: solo quien creó el cobro puede validarlo (RNF-07)
+        var cobro = await _contexto.Cobros
+            .FirstOrDefaultAsync(c => c.Id == cobroId && c.ConductorId == conductorId);
+
+        if (cobro is null)
+        {
+            return ResultadoOperacion.Fallo("No se encontró el cobro.");
+        }
+
+        // Solo un cobro en estado Pagado puede pasar a Validado
+        if (cobro.Estado != EstadoCobro.Pagado)
+        {
+            return ResultadoOperacion.Fallo($"Solo se puede validar un cobro en estado Pagado. Estado actual: {cobro.Estado}.");
+        }
+
+        cobro.Estado = EstadoCobro.Validado;
+        cobro.FechaValidacion = DateTime.UtcNow;
+
+        try
+        {
+            await _contexto.SaveChangesAsync();
+
+            // RNF-09: queda registrado quién validó y cuándo
+            _logger.LogInformation("Cobro {CobroId} validado por el conductor {ConductorId}", cobroId, conductorId);
+            return ResultadoOperacion.Correcto("Pago validado correctamente.");
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return ResultadoOperacion.Fallo("El cobro cambió mientras se validaba. Revise su estado actual.");
+        }
+    }
+
     public async Task<CobroViewModel?> ObtenerDetalleAsync(string conductorId, int cobroId)
     {
         await ExpirarCobrosVencidosAsync();
@@ -173,14 +208,14 @@ public class CobroService : ICobroService
 
         if (filtro.Desde.HasValue)
         {
-            var desdeUtc = DiaLocalAUtc(filtro.Desde.Value);
+            var desdeUtc = ConversorFechas.DiaLocalAUtc(filtro.Desde.Value);
             consulta = consulta.Where(c => c.FechaCreacion >= desdeUtc);
         }
 
         if (filtro.Hasta.HasValue)
         {
             // "Hasta" incluye todo ese día: se compara contra el inicio del día siguiente
-            var hastaUtc = DiaLocalAUtc(filtro.Hasta.Value.AddDays(1));
+            var hastaUtc = ConversorFechas.DiaLocalAUtc(filtro.Hasta.Value.AddDays(1));
             consulta = consulta.Where(c => c.FechaCreacion < hastaUtc);
         }
 
@@ -218,11 +253,5 @@ public class CobroService : ICobroService
 
         // "D6" rellena con ceros a la izquierda: 4821 se guarda como "004821"
         return numero.ToString("D6");
-    }
-
-    // Las fechas se guardan siempre en UTC; el usuario filtra con su fecha local.
-    private static DateTime DiaLocalAUtc(DateTime fecha)
-    {
-        return DateTime.SpecifyKind(fecha.Date, DateTimeKind.Local).ToUniversalTime();
     }
 }
