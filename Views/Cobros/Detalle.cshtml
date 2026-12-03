@@ -79,13 +79,18 @@
         <script>
             (function () {
                 var elemento = document.getElementById("cuentaRegresiva");
-                var expira = new Date(elemento.dataset.expira).getTime();
+                if (elemento === null) {
+                    return;
+                }
+
+                var contador = elemento;
+                var expira = new Date(contador.dataset.expira || "").getTime();
 
                 function actualizar() {
                     var restante = Math.max(0, expira - Date.now());
                     var minutos = Math.floor(restante / 60000);
                     var segundos = Math.floor((restante % 60000) / 1000);
-                    elemento.textContent = minutos + ":" + String(segundos).padStart(2, "0");
+                    contador.textContent = minutos + ":" + String(segundos).padStart(2, "0");
                 }
 
                 actualizar();
